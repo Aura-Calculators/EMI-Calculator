@@ -1,0 +1,3800 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMI Calculator — Monthly Loan Installment, Interest &amp; Amortization Schedule | AmortiX</title>
+  <meta name="description" content="Calculate your exact monthly EMI, total interest payable, prepayment savings, and complete month-by-month or yearly loan amortization schedule instantly in your browser. Free, private, and zero sign-up required." />
+  <meta name="keywords" content="EMI calculator, loan amortization schedule, monthly installment calculator, home loan EMI, car loan calculator, prepayment savings calculator, reducing balance interest" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://amortix.finance/emi-calculator" />
+
+  <!-- Open Graph / Social Sharing Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AmortiX — Precision EMI Calculator &amp; Loan Amortization Tool" />
+  <meta property="og:description" content="Instant reducing-balance EMI calculations, live Principal vs. Interest charts, prepayment payoff modeling, and one-click CSV amortization schedules." />
+  <meta property="og:url" content="https://amortix.finance/emi-calculator" />
+  <meta property="og:site_name" content="AmortiX Financial Tools" />
+
+  <!-- Google Analytics (Replace G-XXXXXXXXXX with your Measurement ID) -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+
+  <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- JSON-LD Structured Data: WebApplication + FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://amortix.finance/emi-calculator#app",
+        "name": "AmortiX EMI Calculator & Loan Amortization Suite",
+        "url": "https://amortix.finance/emi-calculator",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires JavaScript. HTML5 Canvas compatible.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free institutional-grade in-browser EMI calculator with interactive principal vs. interest charts, extra payment simulation, multi-currency formatting, scenario comparison, and CSV amortization schedule export."
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://amortix.finance/emi-calculator#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is an EMI and how is it calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "An Equated Monthly Installment (EMI) is a fixed monthly payment made by a borrower to a lender on a specified date each calendar month. Under the standard reducing-balance method, EMI is calculated using the formula: EMI = [P × r × (1 + r)^n] / [(1 + r)^n - 1], where P is the loan principal, r is the monthly interest rate (annual rate divided by 12 and 100), and n is the loan tenure in months."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between reducing-balance interest and flat-rate interest?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In a reducing-balance loan, monthly interest is charged strictly on the remaining unpaid principal balance after each installment, causing the interest component to shrink over time. In a flat-rate loan, interest is computed on the full original principal throughout the entire tenure, resulting in a significantly higher effective Annual Percentage Rate (APR)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does choosing a shorter vs. longer loan tenure affect my EMI?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A shorter loan tenure increases your monthly EMI obligation because the principal is repaid faster, but it drastically cuts total lifetime interest paid. A longer tenure lowers the monthly EMI for immediate cash-flow comfort, yet compounds interest over more months, increasing the total cost of borrowing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do extra payments or lump-sum prepayments reduce loan interest?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Any prepayment above your scheduled monthly EMI goes directly toward reducing your outstanding principal balance. Because subsequent monthly interest is calculated on a smaller principal base, future installments pay off even more principal, compressing your payoff timeline and saving substantial interest."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can this EMI calculator handle 0% interest loans?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. When the annual interest rate is set to 0%, AmortiX automatically switches from exponential discounting to linear division (EMI = Principal ÷ Total Months), displaying zero total interest and an exact equal principal amortization schedule."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my financial data stored on any server when using AmortiX?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All mathematical computations, chart renderings, CSV file generations, and saved scenario comparisons run 100% locally inside your web browser using JavaScript and localStorage. Zero loan numbers are ever transmitted over the network."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & INSTITUTIONAL PRECISION PALETTE
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #060911;
+      --bg-navy: #0b1120;
+      --bg-card: #0d1424;
+      --bg-card-elevated: #111a2e;
+      --bg-input: #080d18;
+      --border-subtle: rgba(248, 250, 252, 0.08);
+      --border-strong: rgba(248, 250, 252, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #0ea5e9;
+      --accent-cyan-bright: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-emerald-bright: #34d399;
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.14);
+      --shadow-card: 0 20px 50px -15px rgba(2, 6, 23, 0.75);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(14, 165, 233, 0.14), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 85% 12%, rgba(16, 185, 129, 0.09), transparent 65%),
+        linear-gradient(180deg, var(--bg-obsidian) 0%, var(--bg-navy) 45%, var(--bg-obsidian) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 2rem;
+      }
+    }
+
+    /* ==========================================================================
+       2. STICKY GLASSMORPHIC NAVIGATION HEADER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 9, 17, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 1rem;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .brand-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      background: rgba(14, 165, 233, 0.14);
+      color: var(--accent-cyan-bright);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 960px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--accent-cyan) 0%, #0284c7 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 8px 24px -6px rgba(14, 165, 233, 0.5);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 12px 28px -6px rgba(14, 165, 233, 0.65);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: rgba(248, 250, 252, 0.04);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.62rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(248, 250, 252, 0.08);
+      border-color: var(--border-strong);
+    }
+
+    .btn-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-emerald-bright);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.62rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    /* ==========================================================================
+       3. HERO SECTION
+       ========================================================================== */
+    .hero-section {
+      padding: 3.5rem 0 2.5rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: var(--accent-emerald-bright);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald-bright);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4.6vw, 3.55rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      max-width: 880px;
+      margin: 0 auto 1.15rem;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      color: var(--text-secondary);
+      max-width: 690px;
+      margin: 0 auto 2rem;
+      line-height: 1.65;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero-cta-row .btn-primary {
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+    }
+
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(13, 20, 36, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .trust-pill svg {
+      color: var(--accent-cyan-bright);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       4. ADSTERRA MONETIZATION CONTAINERS (CLS-SAFE, POLICY-SAFE & CENTERED)
+       ========================================================================== */
+    .ad-wrapper {
+      margin: 1.75rem auto;
+      padding: 0.5rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .ad-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      user-select: none;
+    }
+
+    .ad-slot-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 760px;
+      min-height: 96px;
+      border-radius: var(--radius-md);
+      background: rgba(13, 20, 36, 0.45);
+      border: 1px dashed rgba(148, 163, 184, 0.16);
+      overflow-x: auto;
+    }
+
+    .ad-slot-box.ad-native-height {
+      min-height: 120px;
+      max-width: 960px;
+    }
+
+    .ad-slot-box.ad-article-height {
+      min-height: 110px;
+      max-width: 740px;
+    }
+
+    /* ==========================================================================
+       5. CALCULATOR WORKSPACE, PRESET STRIP & GLASSMORPHIC CARDS
+       ========================================================================== */
+    .workspace-section {
+      padding: 1.5rem 0 3rem;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Preset & Currency Control Bar */
+    .top-utility-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .preset-btn {
+      padding: 0.48rem 0.9rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(8, 13, 24, 0.7);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .preset-btn.active {
+      background: rgba(14, 165, 233, 0.16);
+      color: var(--accent-cyan-bright);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15);
+    }
+
+    .format-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .select-control {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.46rem 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-control:focus {
+      border-color: var(--accent-cyan-bright);
+    }
+
+    /* Main 2-Column Calculator Grid */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      .calc-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .calc-panel {
+      padding: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .calc-panel {
+        padding: 1.85rem;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .input-group {
+      margin-bottom: 1.6rem;
+    }
+
+    .input-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .input-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .input-box-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0.42rem 0.75rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-box-wrap:focus-within {
+      border-color: var(--accent-cyan-bright);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+
+    .input-prefix, .input-suffix {
+      color: var(--accent-cyan-bright);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .input-prefix {
+      margin-right: 0.4rem;
+    }
+
+    .input-suffix {
+      margin-left: 0.4rem;
+    }
+
+    .num-input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 125px;
+      text-align: right;
+      outline: none;
+    }
+
+    .num-input.narrow {
+      width: 78px;
+    }
+
+    /* Custom Precision Range Sliders */
+    input[type="range"].range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #17223b;
+      outline: none;
+      cursor: pointer;
+      margin: 0.5rem 0 0.75rem;
+    }
+
+    input[type="range"].range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-cyan-bright);
+      border: 3px solid #060911;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 4px 10px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].range-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-cyan-bright);
+      border: 3px solid #060911;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+      cursor: pointer;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .quick-chip {
+      padding: 0.3rem 0.65rem;
+      border-radius: 7px;
+      background: rgba(248, 250, 252, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      background: rgba(14, 165, 233, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--text-primary);
+    }
+
+    /* Tenure Toggle Pill */
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      margin-left: 0.5rem;
+    }
+
+    .unit-btn {
+      padding: 0.25rem 0.6rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .unit-btn.active {
+      background: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .validation-banner {
+      display: none;
+      padding: 0.65rem 0.9rem;
+      border-radius: 9px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font-size: 0.83rem;
+      margin-bottom: 1rem;
+    }
+
+    .zero-rate-badge {
+      display: none;
+      padding: 0.55rem 0.85rem;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--accent-emerald-bright);
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+
+    .calc-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       6. OUTPUT METRIC CARDS & HTML5 CANVAS VISUALIZATIONS
+       ========================================================================== */
+    .emi-hero-card {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.13) 0%, rgba(16, 185, 129, 0.08) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .emi-hero-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan-bright);
+      margin-bottom: 0.25rem;
+    }
+
+    .emi-hero-value {
+      font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .emi-hero-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 0.35rem;
+    }
+
+    .metrics-trio {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.35rem;
+    }
+
+    @media (min-width: 540px) {
+      .metrics-trio {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .metric-mini {
+      background: rgba(8, 13, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+    }
+
+    .metric-mini-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot-emerald {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald-bright);
+    }
+
+    .dot-rose {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+    }
+
+    .dot-cyan {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan-bright);
+    }
+
+    .metric-mini-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-mini-share {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Canvas Visualization Container */
+    .charts-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      background: rgba(8, 13, 24, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+
+    @media (min-width: 580px) {
+      .charts-wrapper {
+        grid-template-columns: 200px 1fr;
+        align-items: center;
+      }
+    }
+
+    .donut-box {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .line-chart-box {
+      position: relative;
+      width: 100%;
+      height: 210px;
+    }
+
+    canvas.viz-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(6, 9, 17, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.75rem;
+      color: var(--text-primary);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       7. PREPAYMENT SIMULATOR & SAVED SCENARIOS COMPARISON
+       ========================================================================== */
+    .sub-workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      .sub-workspace-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .prepay-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .prepay-inputs-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field-card {
+      background: rgba(8, 13, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+    }
+
+    .field-card label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .field-card .input-box-wrap {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .field-card .num-input {
+      width: 100%;
+      text-align: left;
+    }
+
+    .field-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .savings-banner {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.85rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(14, 165, 233, 0.08) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+    }
+
+    @media (min-width: 640px) {
+      .savings-banner {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .saving-stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-emerald-bright);
+    }
+
+    .saving-stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 0.2rem;
+    }
+
+    /* Saved Scenarios List */
+    .scenario-save-row {
+      display: flex;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    .text-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.55rem 0.85rem;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-cyan-bright);
+    }
+
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .scenario-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(8, 13, 24, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+    }
+
+    .scenario-meta h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .scenario-meta p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .scenario-btns {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .mini-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: rgba(248, 250, 252, 0.05);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent-cyan-bright);
+      color: var(--accent-cyan-bright);
+    }
+
+    .mini-btn.danger:hover {
+      border-color: var(--accent-rose);
+      color: var(--accent-rose);
+    }
+
+    /* ==========================================================================
+       8. AMORTIZATION SCHEDULE TABLE & FILTERS
+       ========================================================================== */
+    .schedule-section {
+      padding: 1.5rem 0 3rem;
+    }
+
+    .schedule-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .view-tab {
+      padding: 0.45rem 0.95rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-tab.active {
+      background: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .schedule-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 520px;
+    }
+
+    table.amort-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.86rem;
+    }
+
+    table.amort-table thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #0b1222;
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    table.amort-table th {
+      padding: 0.9rem 1rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    table.amort-table th:first-child,
+    table.amort-table td:first-child {
+      text-align: left;
+      padding-left: 1.5rem;
+    }
+
+    table.amort-table th:last-child,
+    table.amort-table td:last-child {
+      padding-right: 1.5rem;
+    }
+
+    table.amort-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.045);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    table.amort-table tbody tr:hover {
+      background: rgba(14, 165, 233, 0.06);
+    }
+
+    .col-principal {
+      color: var(--accent-emerald-bright) !important;
+      font-weight: 600;
+    }
+
+    .col-interest {
+      color: #fb7185 !important;
+    }
+
+    .progress-bar-cell {
+      width: 110px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(248, 250, 252, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-emerald) 100%);
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       9. FEATURE GRID, 3-STEP GUIDE, LONG-FORM SEO ARTICLE & FAQ
+       ========================================================================== */
+    .content-section {
+      padding: 3.5rem 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 2.75rem;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan-bright);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-heading {
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .feature-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      color: var(--accent-cyan-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 3-Step Visual Guide */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .step-card {
+      background: linear-gradient(180deg, rgba(17, 26, 46, 0.85) 0%, rgba(13, 20, 36, 0.95) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      position: relative;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-emerald) 100%);
+      color: #060911;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Long-Form SEO Editorial Guide */
+    .editorial-article {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 2rem 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .editorial-article {
+        padding: 3.25rem 3.5rem;
+      }
+    }
+
+    .editorial-article h2 {
+      font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin: 2.25rem 0 0.95rem;
+      line-height: 1.25;
+    }
+
+    .editorial-article h2:first-child {
+      margin-top: 0;
+    }
+
+    .editorial-article h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-cyan-bright);
+      margin: 1.5rem 0 0.65rem;
+    }
+
+    .editorial-article p {
+      color: #cbd5e1;
+      font-size: 1rem;
+      line-height: 1.78;
+      margin-bottom: 1.15rem;
+    }
+
+    .editorial-article ul, .editorial-article ol {
+      margin: 0.75rem 0 1.35rem 1.35rem;
+      color: #cbd5e1;
+    }
+
+    .editorial-article li {
+      margin-bottom: 0.65rem;
+      line-height: 1.72;
+    }
+
+    .editorial-article strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .formula-callout {
+      background: rgba(8, 13, 24, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-left: 4px solid var(--accent-cyan-bright);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .formula-callout code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-emerald-bright);
+      margin-bottom: 0.6rem;
+    }
+
+    .comparison-table-wrap {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .guide-table th {
+      background: rgba(8, 13, 24, 0.95);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .guide-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+    }
+
+    /* Accordion FAQ */
+    .faq-container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item.open {
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .faq-question {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 1.15rem 1.35rem;
+      text-align: left;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+    }
+
+    .faq-chevron {
+      color: var(--accent-cyan-bright);
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease;
+    }
+
+    .faq-answer-inner {
+      padding: 0 1.35rem 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.7;
+      border-top: 1px solid rgba(248, 250, 252, 0.05);
+      padding-top: 0.95rem;
+    }
+
+    /* ==========================================================================
+       10. FOOTER & TOAST NOTIFICATION
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: #05070e;
+      padding: 3.5rem 0 2.5rem;
+      margin-top: 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .footer-grid {
+        grid-template-columns: 1.6fr 1fr 1fr;
+      }
+    }
+
+    .footer-brand-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 0.85rem;
+      max-width: 380px;
+      line-height: 1.65;
+    }
+
+    .footer-col h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-cyan-bright);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .toast-notification {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 12px;
+      padding: 0.8rem 1.15rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast-notification.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY GLASSMORPHIC HEADER
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand-link" aria-label="AmortiX Home">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="9" fill="#0D1424" stroke="url(#amortixGrad)" stroke-width="2"/>
+          <path d="M10 24L15.5 12L21 24" stroke="#38BDF8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 20H19" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M22.5 14.5L27.5 22.5M27.5 14.5L22.5 22.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="amortixGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#38BDF8"/>
+              <stop offset="1" stop-color="#10B981"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="brand-badge">
+          AmortiX
+          <span class="brand-tag">EMI</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#calculator-workspace">EMI Calculator</a>
+        <a href="#prepayment-section">Prepayment &amp; Filters</a>
+        <a href="#amortization-schedule">Schedule</a>
+        <a href="#loan-guide">Loan Guide</a>
+        <a href="#faq-section">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#calculator-workspace" class="btn-primary">Calculate EMI</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO SECTION
+       ======================================================================== -->
+  <main>
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="hero-dot"></span>
+          Institutional Reducing-Balance Amortization Engine
+        </div>
+        <h1 class="hero-title">Calculate your monthly EMI &amp; loan payoff timeline in seconds</h1>
+        <p class="hero-subtitle">
+          Model exact Equated Monthly Installments, visualize principal-versus-interest amortization curves, test lump-sum prepayments, and export audit-ready CSV schedules—100% locally in your browser.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#calculator-workspace" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+            Calculate Your EMI
+          </a>
+          <a href="#loan-guide" class="btn-secondary">Read Borrowing Guide</a>
+        </div>
+        <div class="trust-pills">
+          <span class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Monthly &amp; Yearly Schedule
+          </span>
+          <span class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Prepayment Savings
+          </span>
+          <span class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            CSV Export
+          </span>
+          <span class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            100% Private
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ADSTERRA SLOT 1: TOP LEADERBOARD (728x90 Desktop / Responsive Mobile)
+         ====================================================================== -->
+    <div class="container">
+      <div class="ad-wrapper" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div id="ad-slot-top" class="ad-slot-box">
+          <!-- PASTE ADSTERRA 728x90 / RESPONSIVE LEADERBOARD SCRIPT BELOW THIS LINE -->
+          <!-- End Adsterra Top Slot -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         INTERACTIVE EMI CALCULATOR & CANVAS VISUALIZATION WORKSPACE
+         ====================================================================== -->
+    <section id="calculator-workspace" class="workspace-section">
+      <div class="container">
+
+        <!-- Loan Type Preset Strip & Currency / Formatting Controls -->
+        <div class="glass-card top-utility-bar">
+          <div class="preset-strip" role="group" aria-label="Loan Type Presets">
+            <button type="button" class="preset-btn active" data-preset="home">Home Loan</button>
+            <button type="button" class="preset-btn" data-preset="auto">Car / Auto Loan</button>
+            <button type="button" class="preset-btn" data-preset="personal">Personal Loan</button>
+            <button type="button" class="preset-btn" data-preset="education">Education Loan</button>
+            <button type="button" class="preset-btn" data-preset="business">Business Loan</button>
+          </div>
+
+          <div class="format-controls" aria-label="Currency and Number Formatting">
+            <select id="currencySelect" class="select-control" aria-label="Currency Symbol">
+              <option value="PKR" data-symbol="₨">₨ PKR (Rupee)</option>
+              <option value="USD" data-symbol="$" selected>$ USD (Dollar)</option>
+              <option value="INR" data-symbol="₹">₹ INR (Rupee)</option>
+              <option value="EUR" data-symbol="€">€ EUR (Euro)</option>
+              <option value="GBP" data-symbol="£">£ GBP (Pound)</option>
+              <option value="AED" data-symbol="AED ">AED / SAR</option>
+            </select>
+
+            <select id="groupingSelect" class="select-control" aria-label="Number Comma Grouping">
+              <option value="standard" selected>1,250,000 (Standard)</option>
+              <option value="southasian">12,50,000 (Lakhs/Crores)</option>
+            </select>
+
+            <select id="roundingSelect" class="select-control" aria-label="Decimal Rounding Mode">
+              <option value="0" selected>Whole Currency</option>
+              <option value="2">2 Decimals (.00)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Two-Column Calculator & Chart Workspace -->
+        <div class="calc-grid">
+
+          <!-- Left Column: Loan Parameters & Controls -->
+          <div class="glass-card calc-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Loan Parameters
+              </h2>
+              <span id="activePresetLabel" class="brand-tag">Home Loan</span>
+            </div>
+
+            <div id="validationBanner" class="validation-banner" role="alert"></div>
+            <div id="zeroRateBadge" class="zero-rate-badge">
+              0% Interest Mode Active — Principal is divided linearly across tenure with zero interest charges.
+            </div>
+
+            <!-- 1. Loan Principal Amount -->
+            <div class="input-group">
+              <div class="input-label-row">
+                <label for="principalInput" class="input-label">Loan Principal Amount</label>
+                <div class="input-box-wrap">
+                  <span id="principalCurrencyPrefix" class="input-prefix">$</span>
+                  <input type="number" id="principalInput" class="num-input" value="250000" min="100" max="100000000" step="500" />
+                </div>
+              </div>
+              <input type="range" id="principalSlider" class="range-slider" min="5000" max="2000000" step="5000" value="250000" aria-label="Loan Principal Slider" />
+              <div class="chip-row" aria-label="Quick Principal Presets">
+                <button type="button" class="quick-chip" data-principal="25000">25K</button>
+                <button type="button" class="quick-chip" data-principal="100000">100K</button>
+                <button type="button" class="quick-chip" data-principal="250000">250K</button>
+                <button type="button" class="quick-chip" data-principal="500000">500K</button>
+                <button type="button" class="quick-chip" data-principal="1000000">1M</button>
+                <button type="button" class="quick-chip" data-principal="5000000">5M</button>
+              </div>
+            </div>
+
+            <!-- 2. Annual Interest Rate -->
+            <div class="input-group">
+              <div class="input-label-row">
+                <label for="rateInput" class="input-label">Annual Interest Rate (% p.a.)</label>
+                <div class="input-box-wrap">
+                  <input type="number" id="rateInput" class="num-input narrow" value="6.75" min="0" max="45" step="0.05" />
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <input type="range" id="rateSlider" class="range-slider" min="0" max="30" step="0.05" value="6.75" aria-label="Annual Interest Rate Slider" />
+              <div class="chip-row" aria-label="Quick Rate Presets">
+                <button type="button" class="quick-chip" data-rate="0">0%</button>
+                <button type="button" class="quick-chip" data-rate="4.5">4.5%</button>
+                <button type="button" class="quick-chip" data-rate="6.75">6.75%</button>
+                <button type="button" class="quick-chip" data-rate="9.5">9.5%</button>
+                <button type="button" class="quick-chip" data-rate="13.5">13.5%</button>
+                <button type="button" class="quick-chip" data-rate="18">18%</button>
+              </div>
+            </div>
+
+            <!-- 3. Loan Tenure (Months vs. Years Toggle) -->
+            <div class="input-group">
+              <div class="input-label-row">
+                <div>
+                  <label for="tenureInput" class="input-label">Loan Tenure</label>
+                  <div class="unit-toggle" role="group" aria-label="Tenure Unit Toggle">
+                    <button type="button" class="unit-btn active" data-unit="months">Months</button>
+                    <button type="button" class="unit-btn" data-unit="years">Years</button>
+                  </div>
+                </div>
+                <div class="input-box-wrap">
+                  <input type="number" id="tenureInput" class="num-input narrow" value="240" min="1" max="480" step="1" />
+                  <span id="tenureUnitSuffix" class="input-suffix">mo</span>
+                </div>
+              </div>
+              <input type="range" id="tenureSlider" class="range-slider" min="6" max="360" step="1" value="240" aria-label="Loan Tenure Slider" />
+              <div class="chip-row" aria-label="Quick Tenure Chips">
+                <button type="button" class="quick-chip" data-tenure-months="12">12m</button>
+                <button type="button" class="quick-chip" data-tenure-months="24">24m</button>
+                <button type="button" class="quick-chip" data-tenure-months="36">36m</button>
+                <button type="button" class="quick-chip" data-tenure-months="60">60m</button>
+                <button type="button" class="quick-chip" data-tenure-months="120">120m</button>
+                <button type="button" class="quick-chip" data-tenure-months="240">240m</button>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="calc-action-bar">
+              <button type="button" id="calculateBtn" class="btn-primary">Calculate EMI</button>
+              <button type="button" id="resetBtn" class="btn-secondary">Reset</button>
+              <button type="button" id="copySummaryBtn" class="btn-emerald">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy EMI Summary
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Summary Cards & HTML5 Canvas Charts -->
+          <div class="glass-card calc-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                Installment &amp; Amortization Breakdown
+              </h2>
+              <span id="tenureReadoutBadge" class="mono" style="font-size: 0.82rem; color: var(--text-secondary);">240 mos (20 yrs)</span>
+            </div>
+
+            <!-- Primary Monthly EMI Card -->
+            <div class="emi-hero-card">
+              <div>
+                <div class="emi-hero-label">Monthly EMI Payable</div>
+                <div id="monthlyEmiValue" class="emi-hero-value mono">$1,901</div>
+                <div id="emiSubNote" class="emi-hero-sub">Base reducing-balance installment • Effective monthly rate: 0.563%</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">Estimated Payoff</div>
+                <div id="payoffDateDisplay" class="mono" style="font-size: 0.98rem; font-weight: 700; color: var(--accent-emerald-bright); margin-top: 0.2rem;">Nov 2046</div>
+              </div>
+            </div>
+
+            <!-- Principal, Total Interest & Total Payable Trio -->
+            <div class="metrics-trio">
+              <div class="metric-mini">
+                <div class="metric-mini-label"><span class="dot-emerald"></span> Principal Amount</div>
+                <div id="summaryPrincipalVal" class="metric-mini-val mono">$250,000</div>
+                <div id="summaryPrincipalPct" class="metric-mini-share mono">54.8% of total</div>
+              </div>
+
+              <div class="metric-mini">
+                <div class="metric-mini-label"><span class="dot-rose"></span> Total Interest</div>
+                <div id="summaryInterestVal" class="metric-mini-val mono" style="color: #fda4af;">$206,217</div>
+                <div id="summaryInterestPct" class="metric-mini-share mono">45.2% of total</div>
+              </div>
+
+              <div class="metric-mini">
+                <div class="metric-mini-label"><span class="dot-cyan"></span> Total Payable</div>
+                <div id="summaryTotalVal" class="metric-mini-val mono">$456,217</div>
+                <div id="summaryMultiplier" class="metric-mini-share mono">1.82× principal</div>
+              </div>
+            </div>
+
+            <!-- Signature HTML5 Canvas Visualizations -->
+            <div class="charts-wrapper">
+              <div class="donut-box">
+                <canvas id="donutCanvas" class="viz-canvas" aria-label="Principal versus Interest Split Ring"></canvas>
+              </div>
+              <div class="line-chart-box" id="lineChartContainer">
+                <canvas id="amortCanvas" class="viz-canvas" aria-label="Amortization Balance and Cumulative Interest Chart"></canvas>
+                <div id="chartTooltip" class="chart-tooltip mono"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ====================================================================
+             PREPAYMENT SIMULATOR & SAVED LOAN SCENARIOS COMPARISON
+             ==================================================================== -->
+        <div id="prepayment-section" class="sub-workspace-grid">
+
+          <!-- Prepayment / Extra Payment Simulator -->
+          <div class="glass-card calc-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                Prepayment &amp; Part-Payment Simulator
+              </h2>
+              <button type="button" id="clearPrepayBtn" class="mini-btn">Clear Extra</button>
+            </div>
+
+            <div class="prepay-inputs-grid">
+              <div class="field-card">
+                <label for="extraMonthlyInput">Extra Monthly EMI</label>
+                <div class="input-box-wrap">
+                  <span class="input-prefix prepay-sym">$</span>
+                  <input type="number" id="extraMonthlyInput" class="num-input" value="0" min="0" step="50" />
+                </div>
+                <div class="field-hint">Added to every installment from Month 1</div>
+              </div>
+
+              <div class="field-card">
+                <label for="annualLumpInput">Annual Lump-Sum</label>
+                <div class="input-box-wrap">
+                  <span class="input-prefix prepay-sym">$</span>
+                  <input type="number" id="annualLumpInput" class="num-input" value="0" min="0" step="500" />
+                </div>
+                <div class="field-hint">Paid every 12th month (year-end bonus)</div>
+              </div>
+
+              <div class="field-card">
+                <label for="oneTimeLumpInput">One-Time Part-Payment</label>
+                <div class="input-box-wrap">
+                  <span class="input-prefix prepay-sym">$</span>
+                  <input type="number" id="oneTimeLumpInput" class="num-input" value="0" min="0" step="1000" />
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.45rem;">
+                  <span class="field-hint" style="margin:0;">At Month #</span>
+                  <input type="number" id="oneTimeMonthInput" class="num-input narrow" style="width: 56px; font-size: 0.82rem; border-bottom: 1px solid var(--border-strong);" value="12" min="1" max="480" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Prepayment Savings Readout -->
+            <div class="savings-banner">
+              <div>
+                <div class="saving-stat-label">Total Interest Saved</div>
+                <div id="interestSavedVal" class="saving-stat-val mono">$0</div>
+              </div>
+              <div>
+                <div class="saving-stat-label">Tenure Reduced</div>
+                <div id="tenureSavedVal" class="saving-stat-val mono">0 mos (0.0 yrs)</div>
+              </div>
+              <div>
+                <div class="saving-stat-label">Revised Payoff Date</div>
+                <div id="revisedPayoffVal" class="saving-stat-val mono">Nov 2046</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Loan Scenarios Comparison (localStorage) -->
+          <div class="glass-card calc-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>
+                Saved Scenarios (Max 4)
+              </h2>
+              <span id="scenarioCountBadge" class="mono" style="font-size: 0.78rem; color: var(--text-secondary);">0 / 4 saved</span>
+            </div>
+
+            <div class="scenario-save-row">
+              <input type="text" id="scenarioNameInput" class="text-input" placeholder="e.g., 20-Yr Fixed @ 6.75%" maxlength="36" aria-label="Scenario Name" />
+              <button type="button" id="saveScenarioBtn" class="btn-primary" style="padding: 0.55rem 0.95rem;">Save</button>
+            </div>
+
+            <div id="scenarioList" class="scenario-list" aria-live="polite"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ADSTERRA SLOT 2: MID-PAGE NATIVE / RESPONSIVE BANNER
+         ====================================================================== -->
+    <div class="container">
+      <div class="ad-wrapper" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div id="ad-slot-mid-native" class="ad-slot-box ad-native-height">
+          <!-- PASTE ADSTERRA NATIVE BANNER / RESPONSIVE SCRIPT BELOW THIS LINE -->
+          <!-- End Adsterra Mid Native Slot -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         FILTERABLE AMORTIZATION SCHEDULE TABLE & CSV EXPORT
+         ====================================================================== -->
+    <section id="amortization-schedule" class="schedule-section">
+      <div class="container">
+        <div class="glass-card">
+          <div class="schedule-toolbar">
+            <div>
+              <h2 class="panel-title" style="margin-bottom: 0.25rem;">Amortization Repayment Schedule</h2>
+              <p id="scheduleSubtitle" style="font-size: 0.83rem; color: var(--text-secondary);">Showing yearly principal, interest, prepayment, and closing balance breakdown</p>
+            </div>
+
+            <div class="schedule-filters">
+              <div class="view-tabs" role="tablist" aria-label="Schedule Granularity">
+                <button type="button" class="view-tab active" data-granularity="yearly" role="tab" aria-selected="true">Yearly Breakdown</button>
+                <button type="button" class="view-tab" data-granularity="monthly" role="tab" aria-selected="false">Monthly Schedule</button>
+              </div>
+
+              <select id="periodFilterSelect" class="select-control" aria-label="Filter Schedule Periods">
+                <option value="all">All Periods</option>
+                <option value="first">First Year / First 12 Months</option>
+                <option value="last">Last Year / Final 12 Months</option>
+                <option value="high-principal">High-Principal Phase (Principal &gt; Interest)</option>
+              </select>
+
+              <button type="button" id="exportCsvBtn" class="btn-emerald">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="amort-table">
+              <thead>
+                <tr>
+                  <th id="periodColHeader">Year / Date</th>
+                  <th>Opening Balance</th>
+                  <th>EMI + Extra</th>
+                  <th>Principal Paid</th>
+                  <th>Interest Paid</th>
+                  <th>Closing Balance</th>
+                  <th>Loan Paid %</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         8-CARD FEATURE GRID ("Built for transparent loan planning")
+         ====================================================================== -->
+    <section class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Precision Financial Engineering</div>
+          <h2 class="section-heading">Built for transparent loan planning</h2>
+          <p class="section-desc">Every figure, chart curve, and prepayment projection is engineered to expose the true cost of credit before you sign a promissory note.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+            </div>
+            <h3>Instant EMI Formula Engine</h3>
+            <p>Computes exact reducing-balance installments in real time as you adjust principal, rate, or tenure—including full support for 0% promotional financing.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            </div>
+            <h3>Live Principal vs. Interest Chart</h3>
+            <p>Dual HTML5 Canvas visualizations map your total principal-to-interest ratio alongside year-by-year declining balance curves with interactive hover tooltips.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <h3>Extra &amp; Lump-Sum Prepayments</h3>
+            <p>Test recurring monthly top-ups, annual bonus lump sums, or one-time part-payments to see exact interest saved and months shaved off your debt.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3>Months &amp; Years Tenure Switch</h3>
+            <p>Seamlessly toggle between granular monthly terms (12m, 36m, 60m) for auto or personal loans and multi-decade year terms for residential mortgages.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3>Yearly &amp; Monthly Amortization</h3>
+            <p>Inspect high-level annual tax-year summaries or drill into individual calendar months, complete with filters for high-principal crossover phases.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h3>One-Click CSV Export</h3>
+            <p>Download your complete amortization ledger as a clean CSV spreadsheet compatible with Excel, Google Sheets, and personal accounting tools.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3>Scenario Comparison</h3>
+            <p>Pin up to four competing loan offers side-by-side—comparing different banks, interest rates, or tenure lengths—stored persistently in your browser.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Zero Server Tracking</h3>
+            <p>Your income, loan amount, and repayment scenarios never leave your device. AmortiX executes 100% client-side with zero accounts or cloud logs.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3-STEP VISUAL GUIDE ("Three steps. That's it.")
+         ====================================================================== -->
+    <section class="content-section" style="padding-top: 1rem;">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Workflow</div>
+          <h2 class="section-heading">Three steps. That's it.</h2>
+          <p class="section-desc">From raw loan quote to complete payoff roadmap in under thirty seconds.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Enter loan amount, rate &amp; tenure</h3>
+            <p>Pick a loan preset or dial in your exact principal, annual interest rate, and repayment duration in months or years using the synchronized sliders.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Add prepayments or filter schedule</h3>
+            <p>Model extra monthly contributions or annual lump sums to see how rapidly you can eliminate interest, and switch between yearly or monthly views.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Review monthly EMI, interest &amp; CSV data</h3>
+            <p>Copy your formatted EMI summary, save multiple loan quotes to compare side-by-side, or export the full amortization schedule to CSV.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         COMPREHENSIVE LONG-FORM SEO FINANCIAL GUIDE (2,000+ WORDS)
+         ====================================================================== -->
+    <section id="loan-guide" class="content-section">
+      <div class="container">
+        <article class="editorial-article">
+          <h2>The Complete Guide to Equated Monthly Installments (EMI) &amp; Loan Amortization</h2>
+          <p>
+            Whether you are financing a primary residence, upgrading to a reliable vehicle, consolidating high-interest credit balances, or funding graduate tuition, understanding the exact mechanics of an <strong>Equated Monthly Installment (EMI)</strong> is the single most consequential financial skill a borrower can possess. Most lenders highlight only the headline monthly payment because a low monthly figure makes borrowing appear effortless. Behind that single number, however, lies an intricate mathematical schedule governing how much of your hard-earned cash builds equity versus how much disappears into cumulative interest expense.
+          </p>
+          <p>
+            This institutional guide breaks down the reducing-balance EMI formula, demonstrates how loan tenure alters total repayment multiples, explains the shifting anatomy of an amortization schedule, and provides actionable prepayment frameworks you can test directly inside the AmortiX calculator above.
+          </p>
+
+          <h2>1. How the Reducing-Balance EMI Mathematical Formula Works</h2>
+          <p>
+            Modern retail mortgages, auto loans, and bank personal loans almost universally rely on the <strong>reducing-balance (or diminishing-balance) interest method</strong>. Under this structure, your monthly payment remains identical every single month throughout a fixed-rate loan term, yet the internal allocation between principal repayment and interest charges recalculates every billing cycle based on your remaining unpaid principal.
+          </p>
+
+          <div class="formula-callout">
+            <code>EMI = [ P × r × (1 + r)^n ] ÷ [ (1 + r)^n − 1 ]</code>
+            <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+              Where <strong>P</strong> = Principal Loan Amount, <strong>r</strong> = Monthly Interest Rate (Annual Rate ÷ 12 ÷ 100), and <strong>n</strong> = Total Number of Monthly Installments.
+            </p>
+          </div>
+
+          <p>
+            To appreciate how each variable influences your cash flow, consider a concrete example. Suppose you borrow <strong>$200,000</strong> at an annual interest rate of <strong>7.20%</strong> for a tenure of <strong>20 years (240 months)</strong>:
+          </p>
+          <ul>
+            <li><strong>Step 1 — Convert Annual Rate to Monthly Periodic Rate (r):</strong> Divide 7.20% by 12 months and by 100 to convert the percentage into a decimal: <code>r = 0.072 ÷ 12 = 0.006</code> (or 0.60% per month).</li>
+            <li><strong>Step 2 — Compute the Compounding Factor (1 + r)^n:</strong> Raise <code>1.006</code> to the 240th power: <code>(1.006)^240 ≈ 4.202574</code>.</li>
+            <li><strong>Step 3 — Apply the Numerator &amp; Denominator:</strong> Multiply <code>200,000 × 0.006 × 4.202574 = 5,043.09</code>, then divide by <code>(4.202574 − 1) = 3.202574</code>.</li>
+            <li><strong>Resulting Monthly EMI:</strong> Your exact monthly installment is <strong>$1,574.70</strong>. Over 240 months, you will remit $377,928 in total—comprising your $200,000 principal and $177,928 in total interest.</li>
+          </ul>
+
+          <h3>Reducing-Balance vs. Flat-Rate Interest: A Critical Distinction</h3>
+          <p>
+            When comparing financing offers—especially from automotive dealerships, consumer electronics retailers, or microfinance institutions—you may encounter loans quoted on a <strong>flat interest rate</strong> basis rather than a reducing-balance basis. In a flat-rate loan, interest is computed on the <em>entire original principal</em> for every single year of the loan, completely ignoring the fact that you are paying down principal each month. A 7% flat-rate loan over 5 years actually carries an effective reducing-balance Annual Percentage Rate (APR) of roughly <strong>12.8% to 13.2%</strong>—nearly double the advertised figure. Always verify that your lender calculates interest on the daily or monthly reducing principal balance.
+          </p>
+
+          <!-- ================================================================
+               ADSTERRA SLOT 3: IN-CONTENT ARTICLE BANNER (Centered)
+               ================================================================ -->
+          <div class="ad-wrapper" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <div id="ad-slot-article" class="ad-slot-box ad-article-height">
+              <!-- PASTE ADSTERRA 728x90 / 300x250 IN-ARTICLE SCRIPT BELOW THIS LINE -->
+              <!-- End Adsterra In-Article Slot -->
+            </div>
+          </div>
+
+          <h2>2. Tenure Trade-Offs: Monthly Affordability vs. Total Lifetime Interest</h2>
+          <p>
+            Selecting the optimal loan tenure is a balancing act between monthly liquidity and long-term wealth preservation. Extending a loan from 10 years to 25 years reduces your required monthly EMI, protecting your monthly debt-to-income ratio against unexpected expenses. However, because interest compounds on a larger balance for an extra 180 months, total interest payable expands exponentially rather than linearly.
+          </p>
+
+          <div class="comparison-table-wrap">
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th>Loan Tenure</th>
+                  <th>Monthly EMI ($250K @ 6.75%)</th>
+                  <th>Total Interest Paid</th>
+                  <th>Total Amount Repaid</th>
+                  <th>Interest-to-Principal Ratio</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>10 Years (120 mos)</strong></td>
+                  <td class="mono">$2,870.60</td>
+                  <td class="mono">$94,472</td>
+                  <td class="mono">$344,472</td>
+                  <td class="mono">37.8%</td>
+                </tr>
+                <tr>
+                  <td><strong>15 Years (180 mos)</strong></td>
+                  <td class="mono">$2,212.27</td>
+                  <td class="mono">$148,209</td>
+                  <td class="mono">$398,209</td>
+                  <td class="mono">59.3%</td>
+                </tr>
+                <tr>
+                  <td><strong>20 Years (240 mos)</strong></td>
+                  <td class="mono">$1,900.91</td>
+                  <td class="mono">$206,218</td>
+                  <td class="mono">$456,218</td>
+                  <td class="mono">82.5%</td>
+                </tr>
+                <tr>
+                  <td><strong>30 Years (360 mos)</strong></td>
+                  <td class="mono">$1,621.50</td>
+                  <td class="mono">$333,739</td>
+                  <td class="mono">$583,739</td>
+                  <td class="mono">133.5%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Notice the striking asymmetry in the table above: stretching a $250,000 mortgage from 15 years to 30 years lowers the monthly EMI by <strong>$590.77</strong>, yet adds <strong>$185,530</strong> in additional interest charges—pushing total interest past 133% of the original amount borrowed. A proven strategy used by financially disciplined borrowers is to select a slightly longer tenure for contractual safety (keeping mandatory EMI low during lean months) while voluntarily paying the higher EMI of a shorter tenure via monthly prepayments.
+          </p>
+
+          <h2>3. Inside the Amortization Curve: Why Early Installments Are Interest-Heavy</h2>
+          <p>
+            An <strong>amortization schedule</strong> is the complete chronological ledger mapping every installment from Month 1 until the closing balance reaches zero. Because monthly interest equals <code>Opening Balance × Monthly Rate</code>, your interest obligation peaks in the very first month when your unpaid principal is at 100%.
+          </p>
+          <p>
+            In Month 1 of a 20-year mortgage at 6.75%, roughly <strong>74% of your EMI</strong> goes solely toward servicing interest, leaving only 26% to retire principal. Each month thereafter, your opening balance edges slightly lower, trimming the next month's interest bill by a few dollars and freeing up a few extra dollars to attack principal. This creates a self-reinforcing snowball effect—visible in AmortiX's blue-and-green amortization line chart—until you reach the <strong>inflection point (crossover month)</strong> where principal repayment finally exceeds the interest charge. You can isolate every installment beyond that inflection point in the table above by choosing <em>High-Principal Phase</em> in the schedule filter.
+          </p>
+
+          <h2>4. Strategic Prepayments: How Extra Payments Crush Debt Years Early</h2>
+          <p>
+            Because amortization is front-loaded with interest, <strong>prepayments executed during the first third of a loan's life deliver disproportionately massive savings</strong>. Every dollar paid above your scheduled EMI bypasses interest completely and deducts 100% from your principal balance.
+          </p>
+          <ol>
+            <li><strong>Recurring Monthly Top-Ups:</strong> Adding even 10% to 15% on top of your baseline EMI every month acts like an automated debt accelerator. On a $250,000, 20-year loan at 6.75%, adding just <strong>$250/month</strong> saves over <strong>$46,000 in interest</strong> and eliminates <strong>44 months (3.7 years)</strong> of payments.</li>
+            <li><strong>Annual Windfall Lump Sums:</strong> Directing tax refunds, annual performance bonuses, or business dividends toward a once-a-year principal curtailment keeps your monthly budget untouched while knocking years off the back end of your amortization table.</li>
+            <li><strong>One-Time Part-Payments:</strong> If you receive an inheritance or sell an existing asset, applying a single lump-sum part-payment in Year 2 or Year 3 permanently resets your interest trajectory downward for every remaining month.</li>
+          </ol>
+
+          <h2>5. Comparing Loan Structures Across Borrowing Categories</h2>
+          <p>
+            Different credit facilities carry distinct underwriting standards, collateral requirements, and optimal repayment horizons:
+          </p>
+          <ul>
+            <li><strong>Home &amp; Mortgage Loans:</strong> Backed by residential real estate collateral, home loans feature the lowest interest rates and longest tenures (15 to 30 years). Focus closely on prepayment flexibility and whether the rate is fixed, floating, or hybrid.</li>
+            <li><strong>Car / Auto Loans:</strong> Secured by a depreciating asset, auto loans typically span 36 to 72 months. Avoid stretching car loans to 84 months, as rapid vehicle depreciation can leave you "underwater" (owing more than the car's market resale value) for years.</li>
+            <li><strong>Personal Loans:</strong> Unsecured installment loans rely purely on creditworthiness and income stability, resulting in higher APRs (9% to 20%+) and shorter tenures (12 to 60 months). Aggressive prepayment is especially rewarding here.</li>
+            <li><strong>Education &amp; Student Loans:</strong> Often include an in-school moratorium or grace period where interest may accrue before regular EMI repayment begins. Paying accrued interest during study prevents capitalization onto your principal balance.</li>
+            <li><strong>Business &amp; Working Capital Loans:</strong> Structured for equipment acquisition or inventory expansion, business loans should match the productive revenue lifespan of the financed asset so cash flows comfortably cover monthly debt service.</li>
+          </ul>
+
+          <h2>6. Pre-Signing Borrower Checklist: 5 Clauses to Verify Before Accepting Any Loan</h2>
+          <p>
+            Before signing a final sanction letter or loan contract, audit these five contractual details alongside your AmortiX schedule:
+          </p>
+          <ul>
+            <li><strong>1. Annual Percentage Rate (APR) vs. Base Rate:</strong> APR incorporates origination fees, processing charges, documentation fees, and mandatory administrative costs into the true annualized borrowing rate.</li>
+            <li><strong>2. Prepayment &amp; Foreclosure Penalties:</strong> Verify whether the lender permits partial prepayments or early full closure without charging a 1% to 4% foreclosure fee.</li>
+            <li><strong>3. Reset Clause on Floating-Rate Loans:</strong> If choosing a variable rate linked to a central bank benchmark, check how frequently the rate resets (monthly, quarterly, or annually) and whether rate hikes increase your EMI or extend your tenure.</li>
+            <li><strong>4. Credit Life or Loan Protection Insurance Bundling:</strong> Ensure optional insurance policies are not silently rolled into your principal amount, which would force you to pay compound interest on insurance premiums.</li>
+            <li><strong>5. Debt-to-Income (DTI) Safety Margin:</strong> Financial planners recommend keeping total monthly debt EMIs across all loans below <strong>35% to 40%</strong> of net take-home monthly income so household savings and emergency reserves remain intact.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERACTIVE ACCORDION FAQ (10 QUESTIONS)
+         ====================================================================== -->
+    <section id="faq-section" class="content-section" style="padding-top: 1rem;">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Borrower Knowledge Base</div>
+          <h2 class="section-heading">Frequently Asked Questions</h2>
+          <p class="section-desc">Clear, accurate answers on EMI math, interest structures, prepayments, and privacy.</p>
+        </div>
+
+        <div class="faq-container" id="faqAccordion">
+
+          <div class="faq-item open">
+            <button type="button" class="faq-question" aria-expanded="true">
+              <span>1. What is the exact formula used to calculate monthly EMI?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer" style="max-height: 300px;">
+              <div class="faq-answer-inner">
+                AmortiX uses the standard institutional reducing-balance formula: <strong>EMI = [P × r × (1 + r)^n] / [(1 + r)^n − 1]</strong>. Here, <strong>P</strong> is your principal loan amount, <strong>r</strong> is your monthly periodic interest rate (Annual Rate ÷ 12 ÷ 100), and <strong>n</strong> is the total tenure in months. This guarantees a level monthly payment that retires 100% of principal and accrued interest by the final installment.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>2. Why is the interest share so high during the first few years of my loan?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Every month, interest is calculated by multiplying your remaining unpaid principal by the monthly interest rate. Because your principal balance is largest at the start of the loan, interest consumes the majority of early installments. As your balance declines over time, monthly interest shrinks and an increasingly larger share of your fixed EMI pays down principal.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>3. What is the difference between a reducing-balance rate and a flat interest rate?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                A reducing-balance rate charges interest strictly on the remaining principal owed after each monthly payment. A flat rate charges interest on the full initial loan principal for the entire duration of the loan—meaning a 7% flat rate actually costs roughly the same as a 12.8% to 13.2% reducing-balance loan.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>4. Should I choose a shorter tenure with a higher EMI or a longer tenure with a lower EMI?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                A shorter tenure minimizes total interest paid and builds equity faster, provided the higher monthly EMI fits comfortably within 35% of your net monthly income. If you prefer lower mandatory obligations for cash-flow flexibility, choose a longer tenure and use AmortiX's Prepayment Simulator to make voluntary extra payments whenever surplus cash is available.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>5. How do extra monthly payments or lump-sum prepayments work?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Any amount paid above your scheduled EMI is applied directly toward reducing your principal balance. Because future monthly interest is calculated on that newly reduced principal, subsequent regular EMIs pay off principal even faster—shortening your loan tenure and cutting total interest payable.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>6. How does AmortiX calculate EMI when the interest rate is 0%?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Standard exponential EMI formulas divide by zero when the interest rate is 0%. AmortiX includes an automatic zero-rate guard that transitions cleanly to linear amortization (<code>EMI = Principal ÷ Total Months</code>), reporting zero total interest and equal monthly principal reductions.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>7. Does changing currency symbols or comma grouping alter the math?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                No. Switching between USD ($), PKR (₨), INR (₹), EUR (€), GBP (£), or AED/SAR—or toggling between Standard (1,250,000) and South Asian (12,50,000) digit grouping—updates display formatting only while preserving full floating-point precision underneath.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>8. Can I compare multiple bank loan offers side-by-side?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Yes. Use the <strong>Saved Scenarios</strong> panel to store up to 4 distinct loan configurations (for example, comparing a 36-month vs. 60-month auto loan or two competing mortgage rates). You can inspect their monthly EMIs and total interest side-by-side, reload any scenario into the workspace with one click, or delete outdated quotes.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>9. What is included when I export the Amortization Schedule to CSV?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Clicking <strong>Download CSV</strong> generates a clean comma-separated values file containing every active period (either Yearly or Monthly depending on your active view), including Period/Date, Opening Balance, Total Installment + Prepayment, Principal Paid, Interest Paid, Closing Balance, and Cumulative Loan Paid Percentage.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>10. Is my financial information private and secure on AmortiX?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Completely. AmortiX is a zero-backend, 100% client-side web utility. Your loan figures, prepayment inputs, and saved scenarios stay strictly inside your browser's memory and localStorage and are never uploaded to any external database or server.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ADSTERRA SLOT 4: FOOTER BANNER (Centered Above Footer)
+         ====================================================================== -->
+    <div class="container">
+      <div class="ad-wrapper" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div id="ad-slot-footer" class="ad-slot-box">
+          <!-- PASTE ADSTERRA FOOTER LEADERBOARD / RESPONSIVE SCRIPT BELOW THIS LINE -->
+          <!-- End Adsterra Footer Slot -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       INSTITUTIONAL MULTI-COLUMN FOOTER
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#" class="brand-link">
+            <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="9" fill="#0D1424" stroke="#38BDF8" stroke-width="2"/>
+              <path d="M10 24L15.5 12L21 24" stroke="#38BDF8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 20H19" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M22.5 14.5L27.5 22.5M27.5 14.5L22.5 22.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span>AmortiX</span>
+          </a>
+          <p class="footer-brand-desc">
+            Precision in-browser Equated Monthly Installment (EMI) and loan amortization suite. Built for borrowers who demand mathematical clarity before signing any credit facility.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Calculator Modes</h4>
+          <ul class="footer-links">
+            <li><a href="#calculator-workspace" data-footer-preset="home">Home &amp; Mortgage EMI</a></li>
+            <li><a href="#calculator-workspace" data-footer-preset="auto">Car &amp; Auto Loan EMI</a></li>
+            <li><a href="#calculator-workspace" data-footer-preset="personal">Personal Loan EMI</a></li>
+            <li><a href="#calculator-workspace" data-footer-preset="education">Education Loan EMI</a></li>
+            <li><a href="#calculator-workspace" data-footer-preset="business">Business Loan EMI</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Tools &amp; Resources</h4>
+          <ul class="footer-links">
+            <li><a href="#prepayment-section">Prepayment Savings Simulator</a></li>
+            <li><a href="#amortization-schedule">Yearly &amp; Monthly Amortization</a></li>
+            <li><a href="#loan-guide">Reducing-Balance Formula Guide</a></li>
+            <li><a href="#faq-section">Borrower FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p><strong>Financial Disclaimer:</strong> AmortiX provides mathematical estimates for educational and personal planning purposes only. Actual lender installments may vary slightly due to day-count conventions, disbursement dates, origination fees, taxes, or floating-rate resets. Always verify final repayment schedules with your lending institution.</p>
+        <p>&copy; <span id="currentYear"></span> AmortiX Financial Utilities. All calculations run 100% locally in your browser.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Confirmation Pill -->
+  <div id="toastNotification" class="toast-notification" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toastMessage">EMI summary copied to clipboard</span>
+  </div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT: EMI ENGINE, CANVAS CHARTS, FILTERS, CSV & STORAGE
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. APPLICATION STATE & LOAN PRESETS
+         ---------------------------------------------------------------------- */
+      const PRESETS = {
+        home:      { label: 'Home Loan',      principal: 250000, rate: 6.75, months: 240, maxPrincipal: 2000000, stepPrincipal: 5000 },
+        auto:      { label: 'Car / Auto Loan', principal: 35000,  rate: 5.90, months: 60,  maxPrincipal: 250000,  stepPrincipal: 500 },
+        personal:  { label: 'Personal Loan',   principal: 15000,  rate: 11.50, months: 36, maxPrincipal: 150000,  stepPrincipal: 500 },
+        education: { label: 'Education Loan',  principal: 45000,  rate: 5.25, months: 120, maxPrincipal: 300000,  stepPrincipal: 1000 },
+        business:  { label: 'Business Loan',   principal: 120000, rate: 9.25, months: 84,  maxPrincipal: 1000000, stepPrincipal: 2500 }
+      };
+
+      const CURRENCIES = {
+        PKR: { symbol: '₨', code: 'PKR' },
+        USD: { symbol: '$', code: 'USD' },
+        INR: { symbol: '₹', code: 'INR' },
+        EUR: { symbol: '€', code: 'EUR' },
+        GBP: { symbol: '£', code: 'GBP' },
+        AED: { symbol: 'AED ', code: 'AED' }
+      };
+
+      const STORAGE_KEY = 'amortix_saved_scenarios_v1';
+
+      const state = {
+        preset: 'home',
+        principal: 250000,
+        annualRate: 6.75,
+        tenureMonths: 240,
+        tenureUnit: 'months', // 'months' | 'years'
+        extraMonthly: 0,
+        annualLump: 0,
+        oneTimeLump: 0,
+        oneTimeMonth: 12,
+        currency: 'USD',
+        grouping: 'standard', // 'standard' | 'southasian'
+        decimals: 0,          // 0 | 2
+        granularity: 'yearly', // 'yearly' | 'monthly'
+        periodFilter: 'all',
+        lastResult: null,
+        chartHoverPoints: []
+      };
+
+      /* ----------------------------------------------------------------------
+         2. DOM ELEMENT REFERENCES
+         ---------------------------------------------------------------------- */
+      const el = {
+        presetBtns: document.querySelectorAll('.preset-btn'),
+        footerPresetLinks: document.querySelectorAll('[data-footer-preset]'),
+        activePresetLabel: document.getElementById('activePresetLabel'),
+        currencySelect: document.getElementById('currencySelect'),
+        groupingSelect: document.getElementById('groupingSelect'),
+        roundingSelect: document.getElementById('roundingSelect'),
+        principalPrefix: document.getElementById('principalCurrencyPrefix'),
+        prepaySyms: document.querySelectorAll('.prepay-sym'),
+        principalInput: document.getElementById('principalInput'),
+        principalSlider: document.getElementById('principalSlider'),
+        rateInput: document.getElementById('rateInput'),
+        rateSlider: document.getElementById('rateSlider'),
+        tenureInput: document.getElementById('tenureInput'),
+        tenureSlider: document.getElementById('tenureSlider'),
+        tenureUnitSuffix: document.getElementById('tenureUnitSuffix'),
+        unitBtns: document.querySelectorAll('.unit-btn'),
+        validationBanner: document.getElementById('validationBanner'),
+        zeroRateBadge: document.getElementById('zeroRateBadge'),
+        calculateBtn: document.getElementById('calculateBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        copySummaryBtn: document.getElementById('copySummaryBtn'),
+
+        // Outputs
+        tenureReadoutBadge: document.getElementById('tenureReadoutBadge'),
+        monthlyEmiValue: document.getElementById('monthlyEmiValue'),
+        emiSubNote: document.getElementById('emiSubNote'),
+        payoffDateDisplay: document.getElementById('payoffDateDisplay'),
+        summaryPrincipalVal: document.getElementById('summaryPrincipalVal'),
+        summaryPrincipalPct: document.getElementById('summaryPrincipalPct'),
+        summaryInterestVal: document.getElementById('summaryInterestVal'),
+        summaryInterestPct: document.getElementById('summaryInterestPct'),
+        summaryTotalVal: document.getElementById('summaryTotalVal'),
+        summaryMultiplier: document.getElementById('summaryMultiplier'),
+
+        // Prepayment
+        extraMonthlyInput: document.getElementById('extraMonthlyInput'),
+        annualLumpInput: document.getElementById('annualLumpInput'),
+        oneTimeLumpInput: document.getElementById('oneTimeLumpInput'),
+        oneTimeMonthInput: document.getElementById('oneTimeMonthInput'),
+        clearPrepayBtn: document.getElementById('clearPrepayBtn'),
+        interestSavedVal: document.getElementById('interestSavedVal'),
+        tenureSavedVal: document.getElementById('tenureSavedVal'),
+        revisedPayoffVal: document.getElementById('revisedPayoffVal'),
+
+        // Scenarios
+        scenarioNameInput: document.getElementById('scenarioNameInput'),
+        saveScenarioBtn: document.getElementById('saveScenarioBtn'),
+        scenarioList: document.getElementById('scenarioList'),
+        scenarioCountBadge: document.getElementById('scenarioCountBadge'),
+
+        // Schedule
+        granularityTabs: document.querySelectorAll('.view-tab'),
+        periodFilterSelect: document.getElementById('periodFilterSelect'),
+        periodColHeader: document.getElementById('periodColHeader'),
+        scheduleSubtitle: document.getElementById('scheduleSubtitle'),
+        scheduleTableBody: document.getElementById('scheduleTableBody'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+
+        // Canvases
+        donutCanvas: document.getElementById('donutCanvas'),
+        amortCanvas: document.getElementById('amortCanvas'),
+        lineChartContainer: document.getElementById('lineChartContainer'),
+        chartTooltip: document.getElementById('chartTooltip'),
+
+        // Misc
+        toast: document.getElementById('toastNotification'),
+        toastMsg: document.getElementById('toastMessage'),
+        currentYear: document.getElementById('currentYear')
+      };
+
+      /* ----------------------------------------------------------------------
+         3. NUMBER & CURRENCY FORMATTING UTILITIES
+         ---------------------------------------------------------------------- */
+      function formatNumberWithGrouping(num, decimals, grouping) {
+        const fixed = Math.abs(num).toFixed(decimals);
+        const parts = fixed.split('.');
+        let intPart = parts[0];
+
+        if (grouping === 'southasian') {
+          if (intPart.length > 3) {
+            const lastThree = intPart.slice(-3);
+            const otherDigits = intPart.slice(0, -3);
+            intPart = otherDigits.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + lastThree;
+          }
+        } else {
+          intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        const sign = num < 0 ? '-' : '';
+        return decimals > 0 ? `${sign}${intPart}.${parts[1]}` : `${sign}${intPart}`;
+      }
+
+      function formatCurrency(amount, forceDecimals = null) {
+        const sym = CURRENCIES[state.currency].symbol;
+        const dec = forceDecimals !== null ? forceDecimals : state.decimals;
+        const safeVal = Number.isFinite(amount) ? amount : 0;
+        return `${sym}${formatNumberWithGrouping(safeVal, dec, state.grouping)}`;
+      }
+
+      function formatCompactCurrency(amount) {
+        const sym = CURRENCIES[state.currency].symbol;
+        const abs = Math.abs(amount);
+        if (abs >= 1e7 && state.grouping === 'southasian') {
+          return `${sym}${(amount / 1e7).toFixed(1)}Cr`;
+        }
+        if (abs >= 1e5 && state.grouping === 'southasian') {
+          return `${sym}${(amount / 1e5).toFixed(1)}L`;
+        }
+        if (abs >= 1e6) {
+          return `${sym}${(amount / 1e6).toFixed(1)}M`;
+        }
+        if (abs >= 1e3) {
+          return `${sym}${(amount / 1e3).toFixed(0)}K`;
+        }
+        return `${sym}${Math.round(amount)}`;
+      }
+
+      function getFutureMonthYear(monthsAhead) {
+        const now = new Date();
+        const future = new Date(now.getFullYear(), now.getMonth() + Math.max(0, monthsAhead), 1);
+        return future.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      }
+
+      function showToast(message) {
+        el.toastMsg.textContent = message;
+        el.toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 2800);
+      }
+
+      /* ----------------------------------------------------------------------
+         4. CORE REDUCING-BALANCE EMI & AMORTIZATION ENGINE
+         ---------------------------------------------------------------------- */
+      function computeBaseEMI(principal, annualRate, months) {
+        if (principal <= 0 || months <= 0) return 0;
+        if (annualRate <= 0) {
+          return principal / months;
+        }
+        const r = annualRate / 12 / 100;
+        const factor = Math.pow(1 + r, months);
+        return (principal * r * factor) / (factor - 1);
+      }
+
+      function generateAmortizationSchedule(principal, annualRate, months, prepay) {
+        const baseEmi = computeBaseEMI(principal, annualRate, months);
+        const monthlyRate = annualRate > 0 ? annualRate / 12 / 100 : 0;
+
+        let balance = principal;
+        let cumulativeInterest = 0;
+        let cumulativePrincipal = 0;
+        const monthlyRows = [];
+
+        const now = new Date();
+
+        for (let m = 1; m <= months; m++) {
+          if (balance <= 0.005) break;
+
+          const openingBalance = balance;
+          const interestForMonth = openingBalance * monthlyRate;
+
+          // Scheduled principal from base EMI
+          let scheduledPrincipal = baseEmi - interestForMonth;
+          if (scheduledPrincipal < 0) scheduledPrincipal = 0;
+
+          // Extra prepayments
+          let extraPayment = prepay.extraMonthly || 0;
+          if (prepay.annualLump > 0 && m % 12 === 0) {
+            extraPayment += prepay.annualLump;
+          }
+          if (prepay.oneTimeLump > 0 && m === prepay.oneTimeMonth) {
+            extraPayment += prepay.oneTimeLump;
+          }
+
+          let totalPrincipalPaid = scheduledPrincipal + extraPayment;
+          if (totalPrincipalPaid > openingBalance) {
+            totalPrincipalPaid = openingBalance;
+          }
+
+          const totalInstallmentPaid = totalPrincipalPaid + interestForMonth;
+          const closingBalance = Math.max(0, openingBalance - totalPrincipalPaid);
+
+          cumulativeInterest += interestForMonth;
+          cumulativePrincipal += totalPrincipalPaid;
+
+          const rowDate = new Date(now.getFullYear(), now.getMonth() + m, 1);
+          const dateLabel = rowDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+          const calendarYear = rowDate.getFullYear();
+
+          monthlyRows.push({
+            month: m,
+            yearIndex: Math.ceil(m / 12),
+            calendarYear,
+            dateLabel,
+            openingBalance,
+            installmentPaid: totalInstallmentPaid,
+            principalPaid: totalPrincipalPaid,
+            interestPaid: interestForMonth,
+            closingBalance,
+            cumulativeInterest,
+            cumulativePrincipal,
+            paidPercent: principal > 0 ? Math.min(100, (cumulativePrincipal / principal) * 100) : 100
+          });
+
+          balance = closingBalance;
+        }
+
+        // Aggregate into Yearly rows
+        const yearlyMap = new Map();
+        monthlyRows.forEach((row) => {
+          const yr = row.yearIndex;
+          if (!yearlyMap.has(yr)) {
+            yearlyMap.set(yr, {
+              yearIndex: yr,
+              label: `Year ${yr} (${row.calendarYear})`,
+              openingBalance: row.openingBalance,
+              installmentPaid: 0,
+              principalPaid: 0,
+              interestPaid: 0,
+              closingBalance: row.closingBalance,
+              cumulativeInterest: row.cumulativeInterest,
+              cumulativePrincipal: row.cumulativePrincipal,
+              paidPercent: row.paidPercent
+            });
+          }
+          const agg = yearlyMap.get(yr);
+          agg.installmentPaid += row.installmentPaid;
+          agg.principalPaid += row.principalPaid;
+          agg.interestPaid += row.interestPaid;
+          agg.closingBalance = row.closingBalance;
+          agg.cumulativeInterest = row.cumulativeInterest;
+          agg.cumulativePrincipal = row.cumulativePrincipal;
+          agg.paidPercent = row.paidPercent;
+        });
+
+        const yearlyRows = Array.from(yearlyMap.values());
+        const totalInterest = cumulativeInterest;
+        const totalPayable = principal + totalInterest;
+
+        return {
+          baseEmi,
+          monthlyRate,
+          actualMonths: monthlyRows.length,
+          totalInterest,
+          totalPayable,
+          monthlyRows,
+          yearlyRows
+        };
+      }
+
+      /* ----------------------------------------------------------------------
+         5. INPUT VALIDATION & MASTER RECALCULATION PIPELINE
+         ---------------------------------------------------------------------- */
+      function validateAndSanitizeInputs() {
+        let p = parseFloat(el.principalInput.value);
+        let r = parseFloat(el.rateInput.value);
+        let tRaw = parseFloat(el.tenureInput.value);
+
+        const errors = [];
+
+        if (!Number.isFinite(p) || p <= 0) {
+          p = 1000;
+          errors.push('Principal must be greater than zero.');
+        } else if (p > 100000000) {
+          p = 100000000;
+          errors.push('Principal capped at 100,000,000 for calculation precision.');
+        }
+
+        if (!Number.isFinite(r) || r < 0) {
+          r = 0;
+          errors.push('Interest rate cannot be negative; adjusted to 0%.');
+        } else if (r > 50) {
+          r = 50;
+          errors.push('Annual interest rate capped at 50%.');
+        }
+
+        if (!Number.isFinite(tRaw) || tRaw < 1) {
+          tRaw = 1;
+          errors.push('Loan tenure must be at least 1 period.');
+        }
+
+        let months = state.tenureUnit === 'years' ? Math.round(tRaw * 12) : Math.round(tRaw);
+        if (months < 1) months = 1;
+        if (months > 480) {
+          months = 480;
+          errors.push('Maximum tenure supported is 480 months (40 years).');
+        }
+
+        state.principal = p;
+        state.annualRate = r;
+        state.tenureMonths = months;
+
+        state.extraMonthly = Math.max(0, parseFloat(el.extraMonthlyInput.value) || 0);
+        state.annualLump = Math.max(0, parseFloat(el.annualLumpInput.value) || 0);
+        state.oneTimeLump = Math.max(0, parseFloat(el.oneTimeLumpInput.value) || 0);
+        state.oneTimeMonth = Math.max(1, Math.min(months, parseInt(el.oneTimeMonthInput.value, 10) || 12));
+
+        if (errors.length > 0) {
+          el.validationBanner.textContent = errors.join(' ');
+          el.validationBanner.style.display = 'block';
+        } else {
+          el.validationBanner.style.display = 'none';
+        }
+
+        el.zeroRateBadge.style.display = r === 0 ? 'block' : 'none';
+      }
+
+      function recalculateAll() {
+        validateAndSanitizeInputs();
+
+        // Baseline schedule (without prepayments)
+        const baseline = generateAmortizationSchedule(
+          state.principal,
+          state.annualRate,
+          state.tenureMonths,
+          { extraMonthly: 0, annualLump: 0, oneTimeLump: 0, oneTimeMonth: 12 }
+        );
+
+        // Active schedule (with prepayments if any)
+        const hasPrepayment = state.extraMonthly > 0 || state.annualLump > 0 || state.oneTimeLump > 0;
+        const active = hasPrepayment
+          ? generateAmortizationSchedule(state.principal, state.annualRate, state.tenureMonths, {
+              extraMonthly: state.extraMonthly,
+              annualLump: state.annualLump,
+              oneTimeLump: state.oneTimeLump,
+              oneTimeMonth: state.oneTimeMonth
+            })
+          : baseline;
+
+        state.lastResult = { baseline, active, hasPrepayment };
+
+        updateSummaryCards(baseline, active, hasPrepayment);
+        updatePrepaymentReadout(baseline, active);
+        renderScheduleTable(active);
+        drawDonutChart(state.principal, active.totalInterest);
+        drawAmortizationChart(active);
+      }
+
+      function updateSummaryCards(baseline, active, hasPrepayment) {
+        const yrs = (state.tenureMonths / 12).toFixed(1).replace(/\.0$/, '');
+        el.tenureReadoutBadge.textContent = `${state.tenureMonths} mos (${yrs} ${yrs === '1' ? 'yr' : 'yrs'})`;
+
+        el.monthlyEmiValue.textContent = formatCurrency(baseline.baseEmi);
+        const monthlyPct = (baseline.monthlyRate * 100).toFixed(3);
+        el.emiSubNote.textContent = hasPrepayment
+          ? `Base EMI + ${formatCurrency(state.extraMonthly)}/mo extra • Monthly rate: ${monthlyPct}%`
+          : `Base reducing-balance installment • Effective monthly rate: ${monthlyPct}%`;
+
+        el.payoffDateDisplay.textContent = getFutureMonthYear(active.actualMonths);
+
+        const totalPay = active.totalPayable;
+        const pShare = totalPay > 0 ? ((state.principal / totalPay) * 100).toFixed(1) : '100.0';
+        const iShare = totalPay > 0 ? ((active.totalInterest / totalPay) * 100).toFixed(1) : '0.0';
+        const multiplier = state.principal > 0 ? (totalPay / state.principal).toFixed(2) : '1.00';
+
+        el.summaryPrincipalVal.textContent = formatCurrency(state.principal);
+        el.summaryPrincipalPct.textContent = `${pShare}% of total`;
+
+        el.summaryInterestVal.textContent = formatCurrency(active.totalInterest);
+        el.summaryInterestPct.textContent = `${iShare}% of total`;
+
+        el.summaryTotalVal.textContent = formatCurrency(totalPay);
+        el.summaryMultiplier.textContent = `${multiplier}× principal`;
+      }
+
+      function updatePrepaymentReadout(baseline, active) {
+        const interestSaved = Math.max(0, baseline.totalInterest - active.totalInterest);
+        const monthsSaved = Math.max(0, baseline.actualMonths - active.actualMonths);
+        const yearsSaved = (monthsSaved / 12).toFixed(1);
+
+        el.interestSavedVal.textContent = formatCurrency(interestSaved);
+        el.tenureSavedVal.textContent = `${monthsSaved} mos (${yearsSaved} yrs)`;
+        el.revisedPayoffVal.textContent = getFutureMonthYear(active.actualMonths);
+      }
+
+      /* ----------------------------------------------------------------------
+         6. HTML5 CANVAS VISUALIZATIONS (DONUT RING & AMORTIZATION LINE CHART)
+         ---------------------------------------------------------------------- */
+      function setupHighDPICanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return null;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        return { ctx, width: rect.width, height: rect.height };
+      }
+
+      function drawDonutChart(principal, totalInterest) {
+        const setup = setupHighDPICanvas(el.donutCanvas);
+        if (!setup) return;
+        const { ctx, width, height } = setup;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width / 2;
+        const cy = height / 2;
+        const radius = Math.min(cx, cy) - 16;
+        const lineWidth = 18;
+
+        const total = principal + totalInterest;
+        const pRatio = total > 0 ? principal / total : 1;
+        const startAngle = -Math.PI / 2;
+        const pEndAngle = startAngle + pRatio * Math.PI * 2;
+
+        // Background track
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.06)';
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+
+        // Interest Arc (Rose-Coral)
+        if (totalInterest > 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, pEndAngle, startAngle + Math.PI * 2);
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = lineWidth;
+          ctx.lineCap = 'butt';
+          ctx.stroke();
+        }
+
+        // Principal Arc (Emerald-Mint)
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAngle, pEndAngle);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = totalInterest > 0 ? 'round' : 'butt';
+        ctx.stroke();
+
+        // Center Text Readout
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('PRINCIPAL SHARE', cx, cy - 13);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 19px "JetBrains Mono", monospace';
+        ctx.fillText(`${(pRatio * 100).toFixed(1)}%`, cx, cy + 7);
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.fillText(`INT ${(100 - pRatio * 100).toFixed(1)}%`, cx, cy + 25);
+      }
+
+      function drawAmortizationChart(scheduleData) {
+        const setup = setupHighDPICanvas(el.amortCanvas);
+        if (!setup) return;
+        const { ctx, width, height } = setup;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Use yearly points if > 24 months, else monthly points for smooth visual clarity
+        const useYearly = scheduleData.monthlyRows.length > 24;
+        const points = useYearly ? scheduleData.yearlyRows : scheduleData.monthlyRows;
+
+        if (!points || points.length === 0) return;
+
+        const padLeft = 54;
+        const padRight = 14;
+        const padTop = 26;
+        const padBottom = 26;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const maxVal = Math.max(
+          state.principal,
+          scheduleData.totalPayable,
+          1
+        );
+
+        // Top Legend
+        ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textBaseline = 'middle';
+
+        // Balance legend
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(padLeft + 4, 11, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'left';
+        ctx.fillText('Remaining Balance', padLeft + 13, 11);
+
+        // Cumulative Interest legend
+        const leg2X = padLeft + 128;
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(leg2X, 11, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('Cumulative Interest', leg2X + 9, 11);
+
+        // Horizontal Gridlines & Y-Axis Labels
+        const gridSteps = 3;
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.07)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+
+        for (let i = 0; i <= gridSteps; i++) {
+          const ratio = i / gridSteps;
+          const y = padTop + plotH - ratio * plotH;
+          const val = maxVal * ratio;
+
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+
+          ctx.fillText(formatCompactCurrency(val), padLeft - 7, y);
+        }
+
+        // Prepend Start Point (0) for Balance = Principal, CumInterest = 0
+        const series = [
+          {
+            label: 'Start',
+            balance: state.principal,
+            cumInterest: 0,
+            cumPrincipal: 0
+          },
+          ...points.map((pt) => ({
+            label: useYearly ? `Yr ${pt.yearIndex}` : `Mo ${pt.month}`,
+            balance: pt.closingBalance,
+            cumInterest: pt.cumulativeInterest,
+            cumPrincipal: pt.cumulativePrincipal
+          }))
+        ];
+
+        const coords = series.map((item, idx) => {
+          const x = padLeft + (idx / Math.max(1, series.length - 1)) * plotW;
+          const yBal = padTop + plotH - (item.balance / maxVal) * plotH;
+          const yInt = padTop + plotH - (item.cumInterest / maxVal) * plotH;
+          return { x, yBal, yInt, ...item };
+        });
+
+        state.chartHoverPoints = coords;
+
+        // Area Fill under Remaining Balance
+        const balGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+        balGrad.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+        balGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, padTop + plotH);
+        coords.forEach((c) => ctx.lineTo(c.x, c.yBal));
+        ctx.lineTo(coords[coords.length - 1].x, padTop + plotH);
+        ctx.closePath();
+        ctx.fillStyle = balGrad;
+        ctx.fill();
+
+        // Stroke Remaining Balance Line (Electric Sky-Cyan)
+        ctx.beginPath();
+        coords.forEach((c, i) => (i === 0 ? ctx.moveTo(c.x, c.yBal) : ctx.lineTo(c.x, c.yBal)));
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Stroke Cumulative Interest Line (Rose-Coral)
+        ctx.beginPath();
+        coords.forEach((c, i) => (i === 0 ? ctx.moveTo(c.x, c.yInt) : ctx.lineTo(c.x, c.yInt)));
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // X-Axis Labels (Start, Mid, End)
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        const indices = [0, Math.floor((coords.length - 1) / 2), coords.length - 1];
+        const uniqueIndices = [...new Set(indices)];
+        uniqueIndices.forEach((idx) => {
+          const c = coords[idx];
+          ctx.fillText(c.label, c.x, padTop + plotH + 14);
+        });
+      }
+
+      // Interactive Hover Tooltip on Amortization Canvas
+      function handleCanvasHover(clientX) {
+        if (!state.chartHoverPoints || state.chartHoverPoints.length === 0) return;
+        const rect = el.amortCanvas.getBoundingClientRect();
+        const relX = clientX - rect.left;
+
+        let nearest = state.chartHoverPoints[0];
+        let minDist = Math.abs(relX - nearest.x);
+        for (let i = 1; i < state.chartHoverPoints.length; i++) {
+          const d = Math.abs(relX - state.chartHoverPoints[i].x);
+          if (d < minDist) {
+            minDist = d;
+            nearest = state.chartHoverPoints[i];
+          }
+        }
+
+        el.chartTooltip.innerHTML = `
+          <div style="font-weight:700; color:#38bdf8; margin-bottom:2px;">${nearest.label}</div>
+          <div>Balance: <strong>${formatCurrency(nearest.balance, 0)}</strong></div>
+          <div style="color:#fda4af;">Cum. Interest: <strong>${formatCurrency(nearest.cumInterest, 0)}</strong></div>
+        `;
+
+        const tooltipW = 155;
+        let leftPos = nearest.x + 12;
+        if (leftPos + tooltipW > rect.width) {
+          leftPos = Math.max(8, nearest.x - tooltipW - 10);
+        }
+
+        el.chartTooltip.style.left = `${leftPos}px`;
+        el.chartTooltip.style.top = `${Math.max(24, Math.min(rect.height - 68, nearest.yBal - 15))}px`;
+        el.chartTooltip.style.opacity = '1';
+      }
+
+      /* ----------------------------------------------------------------------
+         7. FILTERABLE AMORTIZATION TABLE & CSV EXPORT
+         ---------------------------------------------------------------------- */
+      function getFilteredRows(scheduleData) {
+        const rows = state.granularity === 'yearly' ? scheduleData.yearlyRows : scheduleData.monthlyRows;
+        const filter = state.periodFilter;
+
+        if (filter === 'first') {
+          return state.granularity === 'yearly' ? rows.slice(0, 1) : rows.slice(0, 12);
+        }
+        if (filter === 'last') {
+          return state.granularity === 'yearly' ? rows.slice(-1) : rows.slice(-12);
+        }
+        if (filter === 'high-principal') {
+          return rows.filter((r) => r.principalPaid > r.interestPaid);
+        }
+        return rows;
+      }
+
+      function renderScheduleTable(scheduleData) {
+        const isYearly = state.granularity === 'yearly';
+        el.periodColHeader.textContent = isYearly ? 'Year / Calendar' : 'Month / Date';
+        el.scheduleSubtitle.textContent = isYearly
+          ? 'Showing yearly principal, interest, prepayment, and closing balance breakdown'
+          : 'Showing month-by-month installment breakdown from disbursement to payoff';
+
+        const rows = getFilteredRows(scheduleData);
+
+        if (rows.length === 0) {
+          el.scheduleTableBody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-secondary);">
+                No periods match the selected filter criteria. Try switching to "All Periods".
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const html = rows
+          .map((r) => {
+            const periodText = isYearly ? r.label : `Mo ${r.month} • ${r.dateLabel}`;
+            const pctStr = r.paidPercent.toFixed(1);
+            return `
+              <tr>
+                <td class="mono" style="font-weight: 600;">${periodText}</td>
+                <td class="mono">${formatCurrency(r.openingBalance)}</td>
+                <td class="mono">${formatCurrency(r.installmentPaid)}</td>
+                <td class="mono col-principal">${formatCurrency(r.principalPaid)}</td>
+                <td class="mono col-interest">${formatCurrency(r.interestPaid)}</td>
+                <td class="mono" style="font-weight: 600;">${formatCurrency(r.closingBalance)}</td>
+                <td>
+                  <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.5rem;">
+                    <span class="mono" style="font-size:0.76rem; color:var(--text-secondary);">${pctStr}%</span>
+                    <div class="progress-bar-cell">
+                      <div class="progress-track">
+                        <div class="progress-fill" style="width:${pctStr}%;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        el.scheduleTableBody.innerHTML = html;
+      }
+
+      function downloadScheduleCSV() {
+        if (!state.lastResult) return;
+        const scheduleData = state.lastResult.active;
+        const isYearly = state.granularity === 'yearly';
+        const rows = getFilteredRows(scheduleData);
+        const curCode = CURRENCIES[state.currency].code;
+
+        const headers = [
+          isYearly ? 'Year' : 'Month',
+          `Opening Balance (${curCode})`,
+          `EMI + Extra (${curCode})`,
+          `Principal Paid (${curCode})`,
+          `Interest Paid (${curCode})`,
+          `Closing Balance (${curCode})`,
+          'Cumulative Loan Paid (%)'
+        ];
+
+        const csvLines = [headers.join(',')];
+
+        rows.forEach((r) => {
+          const periodCol = isYearly ? `"${r.label}"` : `"Month ${r.month} (${r.dateLabel})"`;
+          csvLines.push([
+            periodCol,
+            r.openingBalance.toFixed(2),
+            r.installmentPaid.toFixed(2),
+            r.principalPaid.toFixed(2),
+            r.interestPaid.toFixed(2),
+            r.closingBalance.toFixed(2),
+            r.paidPercent.toFixed(2)
+          ].join(','));
+        });
+
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `AmortiX_${state.granularity}_schedule_${curCode}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`Exported ${rows.length} rows to CSV`);
+      }
+
+      /* ----------------------------------------------------------------------
+         8. SAVED LOAN SCENARIOS (localStorage, MAX 4)
+         ---------------------------------------------------------------------- */
+      function getSavedScenarios() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function setSavedScenarios(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {
+          // Graceful fallback if storage quota exceeded
+        }
+      }
+
+      function renderSavedScenarios() {
+        const list = getSavedScenarios();
+        el.scenarioCountBadge.textContent = `${list.length} / 4 saved`;
+
+        if (list.length === 0) {
+          el.scenarioList.innerHTML = `
+            <div style="padding: 1.15rem; text-align: center; border: 1px dashed var(--border-subtle); border-radius: 10px; color: var(--text-muted); font-size: 0.83rem;">
+              No saved loan scenarios yet. Enter a label above and click <strong>Save</strong> to compare up to 4 loan options side-by-side.
+            </div>
+          `;
+          return;
+        }
+
+        el.scenarioList.innerHTML = list
+          .map((item, idx) => {
+            const sym = CURRENCIES[item.currency] ? CURRENCIES[item.currency].symbol : '$';
+            const emiFormatted = `${sym}${formatNumberWithGrouping(item.baseEmi, 0, state.grouping)}`;
+            const intFormatted = `${sym}${formatNumberWithGrouping(item.totalInterest, 0, state.grouping)}`;
+            const prinFormatted = `${sym}${formatNumberWithGrouping(item.principal, 0, state.grouping)}`;
+
+            return `
+              <div class="scenario-item">
+                <div class="scenario-meta">
+                  <h4>${escapeHTML(item.name)}</h4>
+                  <p class="mono">
+                    EMI: <strong style="color:#38bdf8;">${emiFormatted}/mo</strong> •
+                    Loan: ${prinFormatted} @ ${item.annualRate}% (${item.tenureMonths}m) •
+                    Int: <span style="color:#fda4af;">${intFormatted}</span>
+                  </p>
+                </div>
+                <div class="scenario-btns">
+                  <button type="button" class="mini-btn" data-load-scenario="${idx}">Load</button>
+                  <button type="button" class="mini-btn danger" data-del-scenario="${idx}">Delete</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function handleSaveScenario() {
+        if (!state.lastResult) return;
+        const list = getSavedScenarios();
+
+        if (list.length >= 4) {
+          showToast('Maximum 4 saved scenarios reached. Delete one first.');
+          return;
+        }
+
+        const customName = el.scenarioNameInput.value.trim();
+        const autoName = `${PRESETS[state.preset].label} (${state.tenureMonths}m @ ${state.annualRate}%)`;
+
+        list.push({
+          name: customName || autoName,
+          preset: state.preset,
+          principal: state.principal,
+          annualRate: state.annualRate,
+          tenureMonths: state.tenureMonths,
+          extraMonthly: state.extraMonthly,
+          annualLump: state.annualLump,
+          oneTimeLump: state.oneTimeLump,
+          oneTimeMonth: state.oneTimeMonth,
+          currency: state.currency,
+          baseEmi: state.lastResult.baseline.baseEmi,
+          totalInterest: state.lastResult.active.totalInterest
+        });
+
+        setSavedScenarios(list);
+        el.scenarioNameInput.value = '';
+        renderSavedScenarios();
+        showToast('Loan scenario saved for comparison');
+      }
+
+      /* ----------------------------------------------------------------------
+         9. PRESET SWITCHING, TENURE UNIT TOGGLE & CLIPBOARD COPY
+         ---------------------------------------------------------------------- */
+      function applyLoanPreset(presetKey) {
+        const cfg = PRESETS[presetKey];
+        if (!cfg) return;
+
+        state.preset = presetKey;
+        state.principal = cfg.principal;
+        state.annualRate = cfg.rate;
+        state.tenureMonths = cfg.months;
+
+        el.presetBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === presetKey);
+        });
+        el.activePresetLabel.textContent = cfg.label;
+
+        el.principalSlider.max = cfg.maxPrincipal;
+        el.principalSlider.step = cfg.stepPrincipal;
+        el.principalSlider.value = Math.min(cfg.principal, cfg.maxPrincipal);
+        el.principalInput.value = cfg.principal;
+
+        el.rateInput.value = cfg.rate;
+        el.rateSlider.value = cfg.rate;
+
+        syncTenureInputsFromMonths();
+        recalculateAll();
+      }
+
+      function syncTenureInputsFromMonths() {
+        if (state.tenureUnit === 'years') {
+          const yrs = +(state.tenureMonths / 12).toFixed(2);
+          el.tenureInput.value = yrs;
+          el.tenureInput.max = 40;
+          el.tenureInput.step = 0.5;
+          el.tenureSlider.min = 1;
+          el.tenureSlider.max = 30;
+          el.tenureSlider.step = 0.5;
+          el.tenureSlider.value = Math.min(30, Math.max(1, yrs));
+          el.tenureUnitSuffix.textContent = 'yrs';
+        } else {
+          el.tenureInput.value = state.tenureMonths;
+          el.tenureInput.max = 480;
+          el.tenureInput.step = 1;
+          el.tenureSlider.min = 6;
+          el.tenureSlider.max = 360;
+          el.tenureSlider.step = 1;
+          el.tenureSlider.value = Math.min(360, Math.max(6, state.tenureMonths));
+          el.tenureUnitSuffix.textContent = 'mo';
+        }
+      }
+
+      function copyEmiSummary() {
+        if (!state.lastResult) return;
+        const { baseline, active, hasPrepayment } = state.lastResult;
+
+        const lines = [
+          `AmortiX EMI Loan Summary (${PRESETS[state.preset].label})`,
+          `----------------------------------------`,
+          `Loan Principal: ${formatCurrency(state.principal)}`,
+          `Interest Rate: ${state.annualRate}% p.a.`,
+          `Tenure: ${state.tenureMonths} months (${(state.tenureMonths / 12).toFixed(1)} years)`,
+          `Monthly EMI: ${formatCurrency(baseline.baseEmi)}`,
+          `Total Interest: ${formatCurrency(active.totalInterest)}`,
+          `Total Payable: ${formatCurrency(active.totalPayable)}`,
+          `Payoff Date: ${getFutureMonthYear(active.actualMonths)}`
+        ];
+
+        if (hasPrepayment) {
+          const saved = Math.max(0, baseline.totalInterest - active.totalInterest);
+          const mosSaved = Math.max(0, baseline.actualMonths - active.actualMonths);
+          lines.push(`Prepayment Savings: ${formatCurrency(saved)} (${mosSaved} months saved)`);
+        }
+
+        const text = lines.join('\n');
+
+        // Fallback-safe clipboard copy for iFrame & standard browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('EMI summary copied to clipboard');
+        } catch (err) {
+          showToast('Unable to copy automatically');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      /* ----------------------------------------------------------------------
+         10. EVENT LISTENERS & INITIALIZATION
+         ---------------------------------------------------------------------- */
+      function bindEvents() {
+        // Loan Presets
+        el.presetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => applyLoanPreset(btn.dataset.preset));
+        });
+
+        el.footerPresetLinks.forEach((link) => {
+          link.addEventListener('click', () => applyLoanPreset(link.dataset.footerPreset));
+        });
+
+        // Currency & Formatting Filters
+        el.currencySelect.addEventListener('change', (e) => {
+          state.currency = e.target.value;
+          const sym = CURRENCIES[state.currency].symbol;
+          el.principalPrefix.textContent = sym;
+          el.prepaySyms.forEach((span) => (span.textContent = sym));
+          recalculateAll();
+          renderSavedScenarios();
+        });
+
+        el.groupingSelect.addEventListener('change', (e) => {
+          state.grouping = e.target.value;
+          recalculateAll();
+          renderSavedScenarios();
+        });
+
+        el.roundingSelect.addEventListener('change', (e) => {
+          state.decimals = parseInt(e.target.value, 10) || 0;
+          recalculateAll();
+        });
+
+        // Principal Sync
+        el.principalInput.addEventListener('input', () => {
+          const val = parseFloat(el.principalInput.value) || 0;
+          el.principalSlider.value = Math.min(Number(el.principalSlider.max), Math.max(Number(el.principalSlider.min), val));
+          recalculateAll();
+        });
+
+        el.principalSlider.addEventListener('input', () => {
+          el.principalInput.value = el.principalSlider.value;
+          recalculateAll();
+        });
+
+        document.querySelectorAll('[data-principal]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const val = Number(chip.dataset.principal);
+            if (val > Number(el.principalSlider.max)) {
+              el.principalSlider.max = val;
+            }
+            el.principalInput.value = val;
+            el.principalSlider.value = val;
+            recalculateAll();
+          });
+        });
+
+        // Rate Sync
+        el.rateInput.addEventListener('input', () => {
+          const val = parseFloat(el.rateInput.value) || 0;
+          el.rateSlider.value = Math.min(30, Math.max(0, val));
+          recalculateAll();
+        });
+
+        el.rateSlider.addEventListener('input', () => {
+          el.rateInput.value = el.rateSlider.value;
+          recalculateAll();
+        });
+
+        document.querySelectorAll('[data-rate]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const val = Number(chip.dataset.rate);
+            el.rateInput.value = val;
+            el.rateSlider.value = val;
+            recalculateAll();
+          });
+        });
+
+        // Tenure Sync & Unit Toggle
+        el.unitBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const newUnit = btn.dataset.unit;
+            if (newUnit === state.tenureUnit) return;
+            state.tenureUnit = newUnit;
+            el.unitBtns.forEach((b) => b.classList.toggle('active', b.dataset.unit === newUnit));
+            syncTenureInputsFromMonths();
+            recalculateAll();
+          });
+        });
+
+        el.tenureInput.addEventListener('input', () => {
+          const raw = parseFloat(el.tenureInput.value) || 1;
+          state.tenureMonths = state.tenureUnit === 'years' ? Math.round(raw * 12) : Math.round(raw);
+          el.tenureSlider.value = Math.min(Number(el.tenureSlider.max), Math.max(Number(el.tenureSlider.min), raw));
+          recalculateAll();
+        });
+
+        el.tenureSlider.addEventListener('input', () => {
+          const raw = parseFloat(el.tenureSlider.value);
+          el.tenureInput.value = raw;
+          state.tenureMonths = state.tenureUnit === 'years' ? Math.round(raw * 12) : Math.round(raw);
+          recalculateAll();
+        });
+
+        document.querySelectorAll('[data-tenure-months]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            state.tenureMonths = Number(chip.dataset.tenureMonths);
+            syncTenureInputsFromMonths();
+            recalculateAll();
+          });
+        });
+
+        // Action Buttons
+        el.calculateBtn.addEventListener('click', () => {
+          recalculateAll();
+          showToast('EMI & Amortization updated');
+        });
+
+        el.resetBtn.addEventListener('click', () => {
+          el.extraMonthlyInput.value = 0;
+          el.annualLumpInput.value = 0;
+          el.oneTimeLumpInput.value = 0;
+          el.oneTimeMonthInput.value = 12;
+          applyLoanPreset(state.preset);
+          showToast('Calculator reset to preset defaults');
+        });
+
+        el.copySummaryBtn.addEventListener('click', copyEmiSummary);
+
+        // Prepayment Inputs
+        [el.extraMonthlyInput, el.annualLumpInput, el.oneTimeLumpInput, el.oneTimeMonthInput].forEach((inp) => {
+          inp.addEventListener('input', recalculateAll);
+        });
+
+        el.clearPrepayBtn.addEventListener('click', () => {
+          el.extraMonthlyInput.value = 0;
+          el.annualLumpInput.value = 0;
+          el.oneTimeLumpInput.value = 0;
+          el.oneTimeMonthInput.value = 12;
+          recalculateAll();
+          showToast('Prepayments cleared');
+        });
+
+        // Scenarios
+        el.saveScenarioBtn.addEventListener('click', handleSaveScenario);
+        el.scenarioList.addEventListener('click', (e) => {
+          const loadBtn = e.target.closest('[data-load-scenario]');
+          const delBtn = e.target.closest('[data-del-scenario]');
+          const list = getSavedScenarios();
+
+          if (loadBtn) {
+            const idx = Number(loadBtn.dataset.loadScenario);
+            const item = list[idx];
+            if (!item) return;
+
+            state.preset = item.preset || 'home';
+            state.currency = item.currency || state.currency;
+            el.currencySelect.value = state.currency;
+            const sym = CURRENCIES[state.currency].symbol;
+            el.principalPrefix.textContent = sym;
+            el.prepaySyms.forEach((span) => (span.textContent = sym));
+
+            el.presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === state.preset));
+            el.activePresetLabel.textContent = PRESETS[state.preset].label;
+
+            el.principalInput.value = item.principal;
+            el.principalSlider.max = Math.max(Number(el.principalSlider.max), item.principal);
+            el.principalSlider.value = item.principal;
+
+            el.rateInput.value = item.annualRate;
+            el.rateSlider.value = Math.min(30, item.annualRate);
+
+            state.tenureMonths = item.tenureMonths;
+            syncTenureInputsFromMonths();
+
+            el.extraMonthlyInput.value = item.extraMonthly || 0;
+            el.annualLumpInput.value = item.annualLump || 0;
+            el.oneTimeLumpInput.value = item.oneTimeLump || 0;
+            el.oneTimeMonthInput.value = item.oneTimeMonth || 12;
+
+            recalculateAll();
+            showToast(`Loaded "${item.name}"`);
+          } else if (delBtn) {
+            const idx = Number(delBtn.dataset.delScenario);
+            list.splice(idx, 1);
+            setSavedScenarios(list);
+            renderSavedScenarios();
+            showToast('Scenario removed');
+          }
+        });
+
+        // Schedule Granularity & Filter
+        el.granularityTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.granularity = tab.dataset.granularity;
+            el.granularityTabs.forEach((t) => {
+              const active = t.dataset.granularity === state.granularity;
+              t.classList.toggle('active', active);
+              t.setAttribute('aria-selected', String(active));
+            });
+            if (state.lastResult) renderScheduleTable(state.lastResult.active);
+          });
+        });
+
+        el.periodFilterSelect.addEventListener('change', (e) => {
+          state.periodFilter = e.target.value;
+          if (state.lastResult) renderScheduleTable(state.lastResult.active);
+        });
+
+        el.exportCsvBtn.addEventListener('click', downloadScheduleCSV);
+
+        // Canvas Hover & Responsive Resize
+        el.amortCanvas.addEventListener('mousemove', (e) => handleCanvasHover(e.clientX));
+        el.amortCanvas.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) handleCanvasHover(e.touches[0].clientX);
+        }, { passive: true });
+        el.amortCanvas.addEventListener('mouseleave', () => {
+          el.chartTooltip.style.opacity = '0';
+        });
+        el.amortCanvas.addEventListener('touchend', () => {
+          el.chartTooltip.style.opacity = '0';
+        });
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            if (state.lastResult) {
+              drawDonutChart(state.principal, state.lastResult.active.totalInterest);
+              drawAmortizationChart(state.lastResult.active);
+            }
+          }, 120);
+        });
+
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = btn.closest('.faq-item');
+            const answer = item.querySelector('.faq-answer');
+            const isOpen = item.classList.contains('open');
+
+            // Close others
+            document.querySelectorAll('.faq-item.open').forEach((openItem) => {
+              if (openItem !== item) {
+                openItem.classList.remove('open');
+                openItem.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+                openItem.querySelector('.faq-answer').style.maxHeight = null;
+              }
+            });
+
+            if (isOpen) {
+              item.classList.remove('open');
+              btn.setAttribute('aria-expanded', 'false');
+              answer.style.maxHeight = null;
+            } else {
+              item.classList.add('open');
+              btn.setAttribute('aria-expanded', 'true');
+              answer.style.maxHeight = answer.scrollHeight + 'px';
+            }
+          });
+        });
+      }
+
+      // Initialize Application on Load
+      window.addEventListener('DOMContentLoaded', () => {
+        el.currentYear.textContent = new Date().getFullYear();
+        bindEvents();
+        renderSavedScenarios();
+        recalculateAll();
+      });
+    })();
+  </script>
+</body>
+</html>
